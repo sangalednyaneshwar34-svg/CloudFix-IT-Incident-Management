@@ -1,0 +1,14 @@
+import {Router} from 'express';
+import mongoose from 'mongoose';
+import Incident from '../models/Incident.js';
+import auth from '../middleware/auth.js';
+const router=Router();router.use(auth);
+const fields=['title','description','category','priority','status'];
+const pick=body=>Object.fromEntries(fields.filter(k=>Object.hasOwn(body||{},k)).map(k=>[k,body[k]]));
+router.get('/',async(req,res)=>res.json(await Incident.find({userId:req.userId}).sort({createdAt:-1})));
+router.post('/',async(req,res)=>res.status(201).json(await Incident.create({...pick(req.body),userId:req.userId})));
+router.param('id',(req,res,next,id)=>mongoose.isValidObjectId(id)?next():res.status(400).json({message:'Invalid incident ID'}));
+router.get('/:id',async(req,res)=>{const item=await Incident.findOne({_id:req.params.id,userId:req.userId});return item?res.json(item):res.status(404).json({message:'Incident not found'});});
+router.put('/:id',async(req,res)=>{const item=await Incident.findOneAndUpdate({_id:req.params.id,userId:req.userId},{$set:pick(req.body)},{new:true,runValidators:true});return item?res.json(item):res.status(404).json({message:'Incident not found'});});
+router.delete('/:id',async(req,res)=>{const item=await Incident.findOneAndDelete({_id:req.params.id,userId:req.userId});return item?res.status(204).end():res.status(404).json({message:'Incident not found'});});
+export default router;

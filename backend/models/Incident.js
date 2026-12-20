@@ -1,0 +1,2 @@
+import mongoose from 'mongoose';
+export default mongoose.model('Incident',new mongoose.Schema({userId:{type:mongoose.Schema.Types.ObjectId,ref:'User',required:true,index:true},title:{type:String,required:true,trim:true,maxlength:120},description:{type:String,required:true,trim:true,maxlength:2000},category:{type:String,enum:['Network','Server','Application','Security','Other'],required:true},priority:{type:String,enum:['Low','Medium','High','Critical'],default:'Medium'},status:{type:String,enum:['Open','In Progress','Resolved'],default:'Open'}},{timestamps:true}));
